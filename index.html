@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <div class="flex flex-col items-center bg-gray-500 gap-5 p-5 min-h-screen">
+        <h1 class="text-5xl font-sans">NOTE CONTAINER</h1>
+        <button id="addBtn" class="bg-red-600 text-white rounded-lg p-2">NEW!</button>
+
+        <div id="noteArea" class="bg-gray-200 w-[95%] rounded-lg p-3 min-h-screen relative"></div>
+    </div>
+
+    <script>
+        const addBtn = document.getElementById('addBtn');
+        const noteArea = document.getElementById('noteArea');
+
+        // 🔥 GLOBAL STATE (penting untuk drag)
+        let activeNote = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        addBtn.addEventListener('click', () => {
+
+            const note = document.createElement('div');
+            note.className = "absolute rounded-lg bg-yellow-300 h-40 w-40 p-2 flex flex-col gap-2 cursor-move";
+
+            // posisi awal (biar nggak numpuk)
+            note.style.left = "50px";
+            note.style.top = "50px";
+
+            // textarea
+            const textarea = document.createElement('textarea');
+            textarea.className = "w-full h-full resize-none outline-none bg-transparent";
+
+            // tombol delete
+            const delBtn = document.createElement('button');
+            delBtn.textContent = "X";
+            delBtn.className = "bg-red-600 text-white text-xs rounded px-2";
+
+            delBtn.onclick = () => note.remove();
+
+            note.appendChild(textarea);
+            note.appendChild(delBtn);
+
+            // 🔥 MOUSE DOWN (mulai drag)
+            note.onmousedown = (e) => {
+                activeNote = note;
+
+                // hitung offset biar nggak loncat
+                offsetX = e.clientX - note.offsetLeft;
+                offsetY = e.clientY - note.offsetTop;
+            };
+
+            noteArea.appendChild(note);
+        });
+
+        // 🔥 MOUSE MOVE (geser)
+        document.onmousemove = (e) => {
+            if (activeNote) {
+                activeNote.style.left = (e.clientX - offsetX) + "px";
+                activeNote.style.top = (e.clientY - offsetY) + "px";
+            }
+        };
+
+        // 🔥 MOUSE UP (lepas)
+        document.onmouseup = () => {
+            activeNote = null;
+        };
+    </script>
+
+</body>
+
+</html>
